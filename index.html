@@ -1,0 +1,234 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DODO 💖</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  background:#ffe4f0;
+  font-family:Arial, sans-serif;
+  overflow:hidden;
+}
+
+/* TAP SCREEN */
+#tapScreen{
+  position:fixed;
+  inset:0;
+  background:#ff9ec4;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+  font-size:32px;
+  font-weight:900;
+  color:white;
+  cursor:pointer;
+}
+
+/* Floating background text */
+.float{
+  position:fixed;
+  bottom:-40px;
+  pointer-events:none;
+  animation: rise linear forwards;
+  white-space:nowrap;
+  font-weight:700;
+  color:#b3002d;
+}
+
+@keyframes rise{
+  0%{transform:translateY(0);opacity:0;}
+  10%{opacity:1;}
+  90%{opacity:1;}
+  100%{transform:translateY(-120vh);opacity:0;}
+}
+
+/* Card */
+.card{
+  background:white;
+  padding:25px;
+  border-radius:20px;
+  text-align:center;
+  z-index:5;
+  box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.media{
+  width:320px;
+  height:320px;
+  object-fit:cover;
+  border-radius:15px;
+}
+
+/* Buttons */
+button{
+  padding:12px 18px;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  margin:5px;
+  font-size:16px;
+  transition:.2s ease;
+}
+
+.primary{
+  background:#ff2d6f;
+  color:white;
+}
+
+.secondary{
+  background:white;
+}
+
+/* YES grows */
+.primary:hover{
+  transform:scale(1.2);
+}
+
+/* Confetti */
+.confetti{
+  position:fixed;
+  top:-10px;
+  width:10px;
+  height:16px;
+  animation: fall linear forwards;
+  z-index:1000;
+}
+@keyframes fall{
+  to{ transform: translateY(110vh) rotate(720deg); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- TAP FIRST SCREEN -->
+<div id="tapScreen">TAP TO START 💗</div>
+
+<main class="card" id="mainContent" style="display:none;">
+<h1 id="title">Will you be my Valentine? 🌹</h1>
+<div id="stage"></div>
+
+<br>
+<button class="primary" id="yesBtn">YES 💖</button>
+<button class="secondary" id="noBtn">NO</button>
+</main>
+
+<!-- Your downloaded mp3 -->
+<audio id="bgMusic" src="KISS KISS.mp3" loop></audio>
+
+<script>
+
+const FILES={
+  image1:"image1.jpeg",   // first image (valentine question)
+  image2:"image2.jpeg",   // haha try again image
+  video1:"video1.mp4"     // final video
+};
+
+const stage=document.getElementById("stage");
+const title=document.getElementById("title");
+const music=document.getElementById("bgMusic");
+const tapScreen=document.getElementById("tapScreen");
+const mainContent=document.getElementById("mainContent");
+const noBtn=document.getElementById("noBtn");
+
+/* TAP TO START */
+tapScreen.onclick=()=>{
+  tapScreen.style.display="none";
+  mainContent.style.display="block";
+  showImage(FILES.image1);
+  music.play();
+};
+
+/* Floating DODO hearts */
+function spawnFloat(){
+  const el=document.createElement("div");
+  el.className="float";
+
+  if(Math.random()>0.5){
+    el.textContent="❤️";
+  }else{
+    el.textContent="DODO 💖";
+  }
+
+  el.style.left=Math.random()*100+"vw";
+  el.style.fontSize=(16+Math.random()*20)+"px";
+  el.style.animationDuration=(8+Math.random()*4)+"s";
+
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),12000);
+}
+setInterval(spawnFloat,700);
+
+/* Confetti */
+function confettiBurst(count=200){
+  for(let i=0;i<count;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=`hsl(${Math.random()*360},100%,50%)`;
+    c.style.animationDuration=(2+Math.random()*3)+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),6000);
+  }
+}
+
+/* Media */
+function showImage(src){
+  stage.innerHTML="";
+  const img=document.createElement("img");
+  img.className="media";
+  img.src=src;
+  stage.appendChild(img);
+}
+
+function showVideo(src){
+  stage.innerHTML="";
+  const v=document.createElement("video");
+  v.className="media";
+  v.src=src;
+  v.autoplay=true;
+  v.muted=true;  /* ALWAYS MUTED */
+  v.loop=true;
+  v.playsInline=true;
+  stage.appendChild(v);
+}
+
+/* YES */
+document.getElementById("yesBtn").onclick=()=>{
+  title.innerHTML="GOOD!!!! 💖💖💖";
+  showVideo(FILES.video1);
+  confettiBurst();
+};
+
+/* NO */
+document.getElementById("noBtn").onclick=()=>{
+  title.textContent="HAHAHAHAHAHA TRY AGAIN";
+  showImage(FILES.image2);
+};
+
+/* Make NO run away */
+document.addEventListener("mousemove",function(e){
+  const rect=noBtn.getBoundingClientRect();
+  const dx=e.clientX - (rect.left + rect.width/2);
+  const dy=e.clientY - (rect.top + rect.height/2);
+  const distance=Math.sqrt(dx*dx + dy*dy);
+
+  if(distance<100){
+    noBtn.style.position="relative";
+    noBtn.style.left=(Math.random()*200-100)+"px";
+    noBtn.style.top=(Math.random()*100-50)+"px";
+  }
+});
+
+</script>
+</body>
+</html>
